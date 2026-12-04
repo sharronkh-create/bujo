@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="zh-Hant">
 <head>
@@ -413,7 +412,7 @@
       <button id="fsnd" title="聲音與音樂">聲音</button>
     </div>
   </div>
-  <div id="status"><span id="smsg"></span><span class="hint"><b class="ver">版本 1203-I</b>　<span class="ico" data-i="box"></span> 完成　<span class="ico" data-i="arrow"></span> 遞延到隔天　<span class="ico" data-i="x"></span> 刪除　<span class="ico" data-i="palette"></span> 底色　點文字可編輯　已完成的收進摺疊列</span></div>
+  <div id="status"><span id="smsg"></span><span class="hint"><b class="ver">版本 1204-J</b>　<span class="ico" data-i="box"></span> 完成　<span class="ico" data-i="arrow"></span> 遞延到隔天　<span class="ico" data-i="x"></span> 刪除　<span class="ico" data-i="palette"></span> 底色　點文字可編輯　已完成的收進摺疊列</span></div>
 </div>
 
 <div id="cmask"><div id="cpanel">
@@ -1270,7 +1269,7 @@ window.addEventListener("pagehide",()=>{flush()});
     const g={x:r()*W,y:dep(),ty:dep(),dir:1,sp:24,members:[]};
     for(let i=0;i<3;i++)g.members.push({bx:(i%3)*9+(r()*4|0),oy:(i-2)*5+(r()*3|0),ph:r()*9});
     fishes.push({k:"tetra",school:g});
-    const sq=(x,ph,dir)=>({x,y:8+r()*Math.max(6,sandMin-50),dir,ph,jet:0,cool:r()*2,vx:0,vy:0,jx:0,jy:0,flash:0,target:null});
+    const sq=(x,ph,dir)=>({x,y:8+r()*Math.max(6,sandMin-42),dir,ph,jet:0,cool:r()*2,vx:0,vy:0,jx:0,jy:0,flash:0,target:null});
     squids=[sq(W*.2,0,1),sq(W*.55,2.1,-1),sq(W*.82,4.2,-1)];
     pellets=[];
     jellies=[{x:W*.25,y:20,ph:0,c:"#ff9ad5",e:"#c24896"},{x:W*.78,y:30,ph:2.4,c:"#a7a4ff",e:"#5a53c9"}];
@@ -1340,43 +1339,44 @@ window.addEventListener("pagehide",()=>{flush()});
   const SQ=[{b:"#f0a8c8",d:"#c46a9c",l:"#ffe6f2",a:"#d98ab4"},{b:"#b9a2f0",d:"#8266cc",l:"#efe8ff",a:"#9a82dc"},{b:"#f2c47e",d:"#c8924a",l:"#fff2cf",a:"#dfa862"}];
   function genSquid(q){
     const fl=q.flash>0,ci=fl?Math.floor(t*9)%3:Math.floor(t*.16+q.ph)%3,c=q.pal||SQ[ci];
-    const jet=q.jet>0,amp=jet?.35:1.5,tilt=-q.vx*.045,sw=t*(jet?7:3.6)+q.ph,ph=Math.floor(t*5);
-    const hwOf=y=>Math.max(1,Math.round(1+(y-2)*.5))-(jet&&y>7?1:0);
-    return outlined(20,30,g=>{
-      const P=(x,y,col)=>R(g,x,y,1,1,col),cx=10;
-      // 三角鰭
-      for(let y=3;y<=10;y++){
-        const hw=hwOf(y),ext=Math.round(4*(1-Math.abs(y-6.5)/4.2));
+    const jet=q.jet>0,amp=jet?.3:1.1,tilt=-q.vx*.035,sw=t*(jet?7:3.6)+q.ph,ph=Math.floor(t*5);
+    const HW=[0,1,1,2,2,2,3,3,3,2];                       // 外套膜每列半寬（細長的圓錐）
+    const hwOf=y=>Math.max(1,HW[y]-(jet&&y>5?1:0));
+    return outlined(16,22,g=>{
+      const P=(x,y,col)=>R(g,x,y,1,1,col),cx=8;
+      // 三角鰭（外套膜上段，左右各最多 3 格）
+      for(let y=2;y<=7;y++){
+        const hw=hwOf(y),ext=Math.round(3*(1-Math.abs(y-4.5)/3.2));
         for(let e=0;e<ext;e++){P(cx-hw-1-e,y,e===ext-1?c.d:c.l);P(cx+hw+1+e,y,e===ext-1?c.d:c.l)}
       }
-      // 外套膜（圓錐）
-      for(let y=0;y<=13;y++){
-        const hw=y<2?(y===0?0:1):hwOf(y);
+      // 外套膜
+      for(let y=0;y<=9;y++){
+        const hw=hwOf(y);
         for(let x=-hw;x<=hw;x++){
-          let col=x<-hw*.3?c.l:x>hw*.4?c.d:c.b;
-          if(y>3&&((y+Math.floor(x/2)+ph)%5===0))col=c.d;
-          if(y>4&&(y*7+x*3)%13===0)col="#fff";
+          let col=x<0?c.l:x>0?c.d:c.b; if(hw>=2&&x===-hw+1)col=c.b; if(hw>=2&&x===hw-1)col=c.b;
+          if(y>2&&((y+Math.floor(x/2)+ph)%5===0))col=c.d;
+          if(y>3&&(y*7+x*3)%13===0)col="#fff";
           P(cx+x,y,col);
         }
       }
-      // 頭
-      for(let y=13;y<=17;y++){const hw=y===13?5:y<17?5:4;for(let x=-hw;x<=hw;x++)P(cx+x,y,x<-2?c.l:x>2?c.d:c.b)}
-      // 大眼睛（瞳孔朝移動方向）
-      const px=q.vx>6?1:q.vx<-6?-1:0;
-      for(const ex of [-4,2]){P(cx+ex,14,"#fff");P(cx+ex+1,14,"#fff");P(cx+ex,15,"#fff");P(cx+ex+1,15,"#fff");
-        P(cx+ex+(px>0?1:0),14,"#1a1020");P(cx+ex+(px>0?1:0),15,"#1a1020")}
-      // 腕：5 條短腕＋2 條長觸腕
-      const arms=[[-4,6],[-2,7],[0,8],[2,7],[4,6]];
-      for(const [ax,len] of arms){for(let k=0;k<len;k++)P(cx+ax+Math.round(Math.sin(sw+k*.7+ax)*amp*(k/len)+tilt*k),18+k,k>len-2?c.l:c.a)}
-      for(const ax of [-3,3]){for(let k=0;k<11;k++){const xx=cx+ax+Math.round(Math.sin(sw*1.1+k*.55+ax)*amp*1.2*(k/11)+tilt*k);P(xx,18+k,c.d);
-        if(k>=8)P(xx+1,18+k,c.d)}}
+      // 頭（比外套膜略窄）
+      for(let y=10;y<=12;y++){const hw=y===10?2:3;for(let x=-hw;x<=hw;x++)P(cx+x,y,x<-1?c.l:x>1?c.d:c.b)}
+      // 眼睛：各 2×2，瞳孔朝移動方向
+      const px=q.vx>6?1:0;
+      for(const ex of [-3,1]){P(cx+ex,11,"#fff");P(cx+ex+1,11,"#fff");P(cx+ex,12,"#fff");P(cx+ex+1,12,"#fff");
+        P(cx+ex+px,11,"#1a1020");P(cx+ex+px,12,"#1a1020")}
+      // 腕：4 條短腕＋中間 1 條，外加 2 條較長的觸腕
+      const arms=[[-3,4],[-1,5],[0,6],[1,5],[3,4]];
+      for(const [ax,len] of arms){for(let k=0;k<len;k++)P(cx+ax+Math.round(Math.sin(sw+k*.7+ax)*amp*(k/len)+tilt*k),13+k,k>len-2?c.l:c.a)}
+      for(const ax of [-2,2]){for(let k=0;k<8;k++){const xx=cx+ax+Math.round(Math.sin(sw*1.1+k*.55+ax)*amp*1.2*(k/8)+tilt*k);P(xx,13+k,c.d);
+        if(k>=6)P(xx+(ax>0?1:-1),13+k,c.d)}}
     },"#3b1a3a");
   }
   function drawSquid(q,dt){
     q.cool-=dt;if(q.flash>0)q.flash-=dt;
     const pl=q.target&&!q.target.gone?q.target:null;
     if(pl){
-      const dx=pl.x-q.x,dy=pl.y-(q.y+17),d=Math.hypot(dx,dy)||1;
+      const dx=pl.x-q.x,dy=pl.y-(q.y+11),d=Math.hypot(dx,dy)||1;
       if(d<6)eatFood(q,pl);
       else{q.dir=dx>0?1:-1;if(q.cool<=0){q.jet=.34;q.cool=.5;q.jx=dx/d;q.jy=dy/d}}
     }else if(q.cool<=0){
@@ -1388,10 +1388,10 @@ window.addEventListener("pagehide",()=>{flush()});
     }
     if(q.jet>0){q.jet-=dt;q.vx+=(q.jx*36-q.vx)*Math.min(1,dt*8);q.vy+=(q.jy*36-q.vy)*Math.min(1,dt*8)}
     else{q.vx*=Math.max(0,1-dt*1.5);q.vy+=(4.5-q.vy)*Math.min(1,dt*1.2)}
-    q.x=Math.max(12,Math.min(W-12,q.x+q.vx*dt));q.y=Math.max(3,Math.min(sandMin-34,q.y+q.vy*dt));
+    q.x=Math.max(10,Math.min(W-10,q.x+q.vx*dt));q.y=Math.max(3,Math.min(sandMin-26,q.y+q.vy*dt));
     const img=genSquid(q);
-    ctx.drawImage(img,Math.round(q.x)-11,Math.round(q.y));
-    if(q.flash>0)sparkle(q.x,q.y+12);
+    ctx.drawImage(img,Math.round(q.x)-9,Math.round(q.y));
+    if(q.flash>0)sparkle(q.x,q.y+9);
   }
   /* ---------- 餵食：完成任務時掉下一顆飼料，最近的生物游過去吃 ---------- */
   let pellets=[];
@@ -1403,7 +1403,7 @@ window.addEventListener("pagehide",()=>{flush()});
   }
   function eatFood(c,pl){
     pl.gone=true;c.target=null;c.flash=1.5;if(pl.onEat)pl.onEat();
-    for(let i=0;i<6;i++)spawnBubble((c.x||0)+(c.w?c.w/2:0)+(Math.random()*8-4),(c.y||0)+(c.h?c.h/2:17),Math.random()<.5);
+    for(let i=0;i<6;i++)spawnBubble((c.x||0)+(c.w?c.w/2:0)+(Math.random()*8-4),(c.y||0)+(c.h?c.h/2:11),Math.random()<.5);
   }
   window.aquaFeed=function(){
     if(!W||!bgc)return;
@@ -1411,7 +1411,7 @@ window.addEventListener("pagehide",()=>{flush()});
     const cands=[...squids,...fishes.filter(f=>!f.school)];
     let best=null,bd=1e9;
     for(const c of cands){if(c.target&&!c.target.gone)continue;
-      const d=Math.hypot((c.x+(c.w?c.w/2:0))-p.x,(c.y+(c.h?c.h/2:17))-p.y);if(d<bd){bd=d;best=c}}
+      const d=Math.hypot((c.x+(c.w?c.w/2:0))-p.x,(c.y+(c.h?c.h/2:11))-p.y);if(d<bd){bd=d;best=c}}
     if(!best)best=cands[Math.random()*cands.length|0];
     best.target=p;pellets.push(p);
   };
@@ -1491,7 +1491,7 @@ window.addEventListener("pagehide",()=>{flush()});
     const tgt={x:b.x+3,y:b.y+6,gone:false,age:0,onEat:()=>{if(!b.pop)startPop(b)}};
     b.tgt=tgt;
     let best=null,bd=1e9;
-    for(const q of squids){const d=Math.hypot(q.x-tgt.x,q.y+17-tgt.y);if(d<bd){bd=d;best=q}}
+    for(const q of squids){const d=Math.hypot(q.x-tgt.x,q.y+11-tgt.y);if(d<bd){bd=d;best=q}}
     if(best)best.target=tgt;
   }
   function startPop(b){
@@ -1618,7 +1618,7 @@ window.addEventListener("pagehide",()=>{flush()});
     if(VA>0)for(const j of dJellies){j.x+=Math.sin(t*.25+j.ph)*2*dt;glowHalo(Math.round(j.x),Math.round(j.y+Math.sin(t*.55+j.ph)*12)-1,15,j.c,.6);drawJelly(j)}
     VA=vis(.37);if(VA>0)drawAngler(dt);
     VA=vis(.49);
-    if(VA>0){glowHalo(Math.round(dsq.x),Math.round(dsq.y)+14,20,"#6af2ff",.6);ctx.globalAlpha=VA;drawSquid(dsq,dt);ctx.globalAlpha=1}
+    if(VA>0){glowHalo(Math.round(dsq.x),Math.round(dsq.y)+10,16,"#6af2ff",.6);ctx.globalAlpha=VA;drawSquid(dsq,dt);ctx.globalAlpha=1}
     VA=1;
   }
   const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
